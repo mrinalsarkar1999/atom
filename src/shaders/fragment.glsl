@@ -1,11 +1,9 @@
 precision highp float;
 
 uniform sampler3D densityTex;
-varying vec3 vPos;
 
 void main() {
-  vec3 uv = vPos * 0.5 + 0.5;
-  float d = texture(densityTex, uv).r;
+  float d = texture(densityTex, vec3(0.5, 0.5, 0.5)).r;
 
-  gl_FragColor = vec4(vec3(d * 2.0), 1.0);
+  gl_FragColor = vec4(vec3(d * 50.0), 1.0);
 }

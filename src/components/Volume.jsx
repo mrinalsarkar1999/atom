@@ -4,33 +4,34 @@ import vertexShader from "../shaders/vertex.glsl";
 import fragmentShader from "../shaders/fragment.glsl";
 
 export default function Volume({ data, size }) {
-  const texture = useMemo(() => {
-    const tex = new THREE.Data3DTexture(
-      new Float32Array(data),
-      size,
-      size,
-      size,
-    );
+  const texture = new THREE.Data3DTexture(
+    new Float32Array(data),
+    size,
+    size,
+    size,
+  );
 
-    tex.format = THREE.RedFormat;
-    tex.type = THREE.FloatType;
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.unpackAlignment = 1;
-    tex.needsUpdate = true;
+  texture.format = THREE.RedFormat;
+  texture.type = THREE.FloatType;
 
-    return tex;
-  }, [data, size]);
+  // 🔥 CRITICAL FIX
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.unpackAlignment = 1;
+
+  // ❗ DO NOT use internalFormat (can break in some browsers)
+
+  texture.needsUpdate = true;
 
   return (
     <mesh>
       <boxGeometry args={[5, 5, 5]} />
       <shaderMaterial
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
         uniforms={{
           densityTex: { value: texture },
         }}
-        vertexShader={vertexShader}
-        fragmentShader={fragmentShader}
         transparent
         depthWrite={false}
         side={THREE.BackSide}
